@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoGest - Monitoramento de Postura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #38bdf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .status-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+        }
+
+        .status-good {
+            background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, rgba(16,185,129,0) 70%);
+            border: 4px solid var(--success);
+            color: var(--success);
+            box-shadow: 0 0 40px rgba(16,185,129,0.3);
+        }
+
+        .status-bad {
+            background: radial-gradient(circle, rgba(239,68,68,0.2) 0%, rgba(239,68,68,0) 70%);
+            border: 4px solid var(--danger);
+            color: var(--danger);
+            box-shadow: 0 0 40px rgba(239,68,68,0.5);
+            animation: pulseAlert 1.5s infinite;
+        }
+
+        .metric {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseAlert {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        .input-group {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            max-width: 600px;
+            justify-content: center;
+        }
+        
+        input {
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            width: 100%;
+            outline: none;
+        }
+
+        button {
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: #0f172a;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #7dd3fc;
+            transform: scale(1.05);
+        }
+        
+        .recent-logs {
+            margin-top: 3rem;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        th {
+            background: rgba(0,0,0,0.3);
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>HoGest Dashboard</h1>
+        <p class="subtitle">Monitoramento de Postural Creep em Tempo Real</p>
+        
+        <div class="input-group">
+            <input type="text" id="apiUrl" placeholder="Cole a URL do seu Render aqui (ex: https://xxx.onrender.com/leituras)" />
+            <button onclick="startMonitoring()">Conectar</button>
+        </div>
+    </header>
+
+    <div class="dashboard" id="dashboard" style="opacity: 0.3; pointer-events: none;">
+        <!-- Card 1: Status Visual -->
+        <div class="card">
+            <h2 class="metric-label" style="margin-bottom: 1rem;">Status Atual</h2>
+            <div id="statusCircle" class="status-circle status-good">
+                <span id="statusText">Aguardando...</span>
+            </div>
+            <p id="statusMsg" style="color: var(--text-muted); text-align: center;">Conecte a API para receber telemetria.</p>
+        </div>
+
+        <!-- Card 2: Distância -->
+        <div class="card">
+            <h2 class="metric-label">Distância do Sensor</h2>
+            <div class="metric" id="distanciaValor">--</div>
+            <p class="metric-label">Centímetros</p>
+        </div>
+    </div>
+    
+    <div class="recent-logs">
+        <h2 class="metric-label" style="margin-bottom: 1rem;">Últimas Leituras</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dispositivo</th>
+                    <th>Distância (cm)</th>
+                    <th>Postura</th>
+                </tr>
+            </thead>
+            <tbody id="logsBody">
+                <!-- Logs aparecerão aqui -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let intervalId;
+
+        function startMonitoring() {
+            const urlInput = document.getElementById('apiUrl').value.trim();
+            if (!urlInput) {
+                alert("Por favor, cole a URL da sua API do Render primeiro!");
+                return;
+            }
+
+            document.getElementById('dashboard').style.opacity = '1';
+            
+            // Fazer polling a cada 3 segundos
+            if(intervalId) clearInterval(intervalId);
+            fetchData(urlInput);
+            intervalId = setInterval(() => fetchData(urlInput), 3000);
+        }
+
+        async function fetchData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Erro na rede");
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    updateDashboard(data);
+                }
+            } catch (error) {
+                console.error("Erro ao buscar dados:", error);
+                document.getElementById('statusMsg').innerText = "Erro ao conectar. A API está online?";
+            }
+        }
+
+        function updateDashboard(leituras) {
+            // Pega a leitura mais recente (a última do array)
+            const ultimaLeitura = leituras[leituras.length - 1];
+            
+            const circle = document.getElementById('statusCircle');
+            const text = document.getElementById('statusText');
+            const msg = document.getElementById('statusMsg');
+            const dist = document.getElementById('distanciaValor');
+            
+            // Atualizar valores
+            dist.innerText = ultimaLeitura.distancia_cm.toFixed(1);
+            
+            if (ultimaLeitura.postura_correta) {
+                circle.className = 'status-circle status-good';
+                text.innerText = 'OK';
+                msg.innerText = 'Postura ergonômica mantida.';
+            } else {
+                circle.className = 'status-circle status-bad';
+                text.innerText = 'RUIM';
+                msg.innerText = 'ALERTA: Você está muito perto da tela!';
+            }
+            
+            // Atualizar tabela (últimos 5 registros)
+            const tbody = document.getElementById('logsBody');
+            tbody.innerHTML = '';
+            
+            const ultimos5 = leituras.slice(-5).reverse();
+            ultimos5.forEach(l => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${l.dispositivo_id}</td>
+                    <td>${l.distancia_cm} cm</td>
+                    <td style="color: ${l.postura_correta ? 'var(--success)' : 'var(--danger)'}; font-weight: bold;">
+                        ${l.postura_correta ? 'CORRETA' : 'INCORRETA'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
